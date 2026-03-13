@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+
+<precice-configuration>
+    <data:vector name="ForceSystem0"/>
+    <data:vector name="ForceSystem1"/>
+
+    <mesh name="MeshSystem0" dimensions="3">
+      <use-data name="ForceSystem0"/>
+      <use-data name="ForceSystem1"/>
+    </mesh>
+
+    <mesh name="MeshSystem1" dimensions="1">
+      <use-data name="ForceSystem0"/>
+      <use-data name="ForceSystem1"/>
+    </mesh>
+
+    <participant name="SolverSystem0">
+      <provide-mesh name="MeshSystem0" />
+      <receive-mesh name="MeshSystem1" from="MeshSystem1"/>
+      <write-data name="ForceSystem0" mesh="MeshSystem0"/>
+      <read-data  name="ForceSystem1" mesh="MeshSystem1"/>
+      <mapping:nearest-neighbor direction="write" from="MeshSystem0"
+                                to="MeshSystem1" constraint="conservative"/>
+      <mapping:nearest-neighbor direction="read" from="MeshSystem1"
+                                to="MeshSystem0" constraint="consistent"/>
+    </participant>
+
+    <participant name="SolverSystem1">
+      <provide-mesh name="MeshSystem1" />
+      <write-data name="ForceSystem1" mesh="MeshSystem1"/>
+      <read-data  name="ForceSystem0" mesh="MeshSystem0"/>
+    </participant>
+
+    <m2n:sockets acceptor="SolverSystem0" connector="SolverSystem1"/>
+
+    <coupling-scheme:serial-explicit>
+      <participants first="SolverSystem0" second="SolverSystem1"/>
+      <max-time-windows value="10" />
+      <time-window-size value="1.0" />
+      <exchange data="ForceSystem0" mesh="MeshSystem1" from="SolverSystem0" to="SolverSystem1"/>
+      <exchange data="ForceSystem1" mesh="MeshSystem1" from="SolverSystem1" to="SolverSystem0"/>
+    </coupling-scheme:serial-explicit>
+</precice-configuration>
